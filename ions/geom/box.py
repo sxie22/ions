@@ -30,14 +30,16 @@ class Box:
                                 scales[1],
                                 scales[2])))   
         super_p = []
-        positions = self.atoms.positions
+        # positions = self.atoms.positions
+        positions = self.atoms.get_scaled_positions()
         self._translations = translations
         #self._translation_id = dict(zip(translations, np.arange(len(translations))))
         arrays = {}
         translation_array = []
         #transaltion_to_id = dict(zip(translations, np.arange(len(translations))))
         for i, translation in enumerate(translations):
-            positions_tr = positions + np.dot(translation, self.cell)
+            # positions_tr = positions + np.dot(translation, self.cell)
+            positions_tr = positions + translation
             super_p.append(positions_tr)
             translation_array.append(len(positions) * [tuple(translation)])
             for key in self.atoms.arrays.keys():
@@ -50,10 +52,12 @@ class Box:
                     arrays[key] = arr
 
         arrays.update({'offset': np.vstack(translation_array)})
-        super_p = np.vstack(super_p)
+        # super_p = np.vstack(super_p)
+        super_p = np.vstack(super_p) / np.array(scale).astype(float)[None, :]
         cellpar = self.cell.cellpar()
         cellpar[:3] = cellpar[:3] * [scale[0], scale[1], scale[2]]
-        supercell = Atoms(numbers = arrays['numbers'], positions = super_p, cell = Cell.fromcellpar(cellpar), pbc = True)
+        # supercell = Atoms(numbers = arrays['numbers'], positions = super_p, cell = Cell.fromcellpar(cellpar), pbc = True)
+        supercell = Atoms(numbers = arrays['numbers'], scaled_positions = super_p, cell = Cell.fromcellpar(cellpar), pbc = True)
         for key in arrays.keys():
             if key == 'numbers':
                 continue
